@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE data-dictionary>
+
+<data-dictionary name="ecommerce">
+    <table name="client">
+        <description>
+            <![CDATA[
+			This table contains the client details.
+			]]>
+        </description>
+        <columns>
+            <column name="client_id">
+                <description>Client id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="name">
+                <description>name of the client </description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="password">
+                <description>client password</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="email">
+                <description>client email</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="address">
+                <description>client address</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+
+            <column name="phone">
+                <description>client phone number</description>
+                <data-type>CHAR</data-type>
+                <max-size>15</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="city">
+                <description>client city</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="state">
+                <description>client state</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="country">
+                <description>client country</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="zip">
+                <description>client zip code</description>
+                <data-type>CHAR</data-type>
+                <max-size>10</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>client created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>client updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="client_type">
+                <description>client type</description>
+                <data-type>INTEGER</data-type>
+                <default-value>0</default-value>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="client_pk">
+            <primary-key-column>client_id</primary-key-column>
+        </primary-key>
+    </table>
+
+    <table name="branch">
+        <description>
+            <![CDATA[
+            This table contains the branch details.
+            ]]>
+            <column name="branch_id">
+                <description>Branch id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="name">
+                <description>name of the branch</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="description">
+                <description>branch description</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="client_id">
+                <description>client id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>branch created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>branch updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </description>
+        <primary-key name="branch_pk">
+            <primary-key-column>branch_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="branch_fk" reference-table-name="client" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>client_id</fk-local-column>
+                        <fk-reference-column>client_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+    <table name="product">
+        <description>
+            <![CDATA[
+            This table contains the product details.
+            ]]>
+        </description>
+        <columns>
+            <column name="product_id">
+                <description>Product id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="name">
+                <description>name of the product</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="description">
+                <description>product description</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="price">
+                <description>product price</description>
+                <data-type>DOUBLE</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="quantity">
+                <description>product quantity</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>product created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>product updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="category">
+                <description>product category</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="branch_id">
+                <description>branch id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+
+        </columns>
+        <primary-key name="product_pk">
+            <primary-key-column>product_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="product_fk" reference-table-name="branch" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>branch_id</fk-local-column>
+                        <fk-reference-column>branch_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+    <table name="order">
+        <description>
+            <![CDATA[
+            This table contains the order details.
+            ]]>
+        </description>
+        <columns>
+            <column name="order_id">
+                <description>Order id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="client_id">
+                <description>client id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="order_status">
+                <description>order status</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="total_amount">
+                <description>total amount of the order</description>
+                <data-type>DOUBLE</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="payment_method">
+                <description>payment method 0 - UPI, 1 - COD, 2 - CARD</description>
+                <data-type>BIGINT</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="payment_status">
+                <description>payment status 0 - success, 1 - pending, 2 - failed</description>
+                <data-type>BIGINT</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>order created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>order updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+
+        <primary-key name="order_pk">
+            <primary-key-column>order_id</primary-key-column>
+        </primary-key>
+
+        <foreign-keys>
+            <!-- Foreign key for client -->
+            <foreign-key name="order_client_fk" reference-table-name="client" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>client_id</fk-local-column>
+                        <fk-reference-column>client_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+            <!-- Foreign key for product -->
+            <foreign-key name="order_product_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+        </foreign-keys>
+    </table>
+
+    <table name="orderitem">
+        <description>
+            <![CDATA[
+            This table contains the order item details.
+            ]]>
+        </description>
+        <columns>
+            <column name="orderitem_id">
+                <description>Order item id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="order_id">
+                <description>order id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="product_id">
+                <description>product id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="quantity">
+                <description>product quantity</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="price">
+                <description>product price</description>
+                <data-type>DOUBLE</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>order item created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>order item updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="orderitem_pk">
+            <primary-key-column>orderitem_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <!-- Foreign key for order -->
+            <foreign-key name="orderitem_order_fk" reference-table-name="order" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>order_id</fk-local-column>
+                        <fk-reference-column>order_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+            <!-- Foreign key for product -->
+            <foreign-key name="orderitem_product_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+    <table name="comments">
+        <description>
+            <![CDATA[
+            This table contains the comments details.
+            ]]>
+        </description>
+        <columns>
+            <column name="comment_id">
+                <description>Comment id which is primary key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="product_id">
+                <description>order id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="client_id">
+                <description>client id</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="comment_text">
+                <description>comment text</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>comment created time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>comment updated time</description>
+                <data-type>DATETIME</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="comments_pk">
+            <primary-key-column>comment_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <!-- Foreign key for order -->
+            <foreign-key name="client_comments_fk" reference-table-name="client" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>client_id</fk-local-column>
+                        <fk-reference-column>client_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+            <!-- Foreign key for product -->
+            <foreign-key name="comments_product_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+</data-dictionary>
