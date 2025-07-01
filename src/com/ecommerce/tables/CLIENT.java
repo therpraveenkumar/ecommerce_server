@@ -16,7 +16,7 @@ public final class CLIENT {
     /**
      * Constant denoting the Table Name of this definition.
      */
-    public static final String TABLE_NAME = "CLIENT";
+    public static final String TABLE_NAME = "client";
 
     /**
      * <p> A unique Id for each client.</p>
@@ -24,12 +24,12 @@ public final class CLIENT {
      * Data Type of this field is <code>BIGINT</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String CLIENT_ID = "CLIENT_ID";
+    public static final String CLIENT_ID = "client_id";
 
     /**
      * The index position of the column CLIENT_ID in the table.
      * */
-    public static final int CLIENT_ID_INDEX = 0;
+    public static final int CLIENT_ID_INDEX = 1;
 
     /**
      * <p> The name of the client.</p>
@@ -37,12 +37,12 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String NAME = "NAME";
+    public static final String NAME = "name";
 
     /**
      * The index position of the column NAME in the table.
      * */
-    public static final int NAME_INDEX = 1;
+    public static final int NAME_INDEX = 2;
 
     /**
      * <p> The email of the client.</p>
@@ -50,12 +50,12 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String PASSWORD = "PASSWORD";
+    public static final String PASSWORD = "password";
 
     /**
      * The index position of the column PASSWORD in the table.
      * */
-    public static final int PASSWORD_INDEX = 2;
+    public static final int PASSWORD_INDEX = 3;
 
     /**
      * <p> The email of the client.</p>
@@ -63,11 +63,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String EMAIL = "EMAIL";
+    public static final String EMAIL = "email";
     /**
      * The index position of the column EMAIL in the table.
      * */
-    public static final int EMAIL_INDEX = 3;
+    public static final int EMAIL_INDEX = 4;
 
     /**
      * <p> The address of the client.</p>
@@ -75,12 +75,12 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String ADDRESS = "ADDRESS";
+    public static final String ADDRESS = "address";
 
     /**
      * The index position of the column ADDRESS in the table.
      * */
-    public static final int ADDRESS_INDEX = 4;
+    public static final int ADDRESS_INDEX = 5;
 
     /**
      * <p> The phone number of the client.</p>
@@ -88,11 +88,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String PHONE_NUMBER = "PHONE";
+    public static final String PHONE_NUMBER = "phone";
     /**
      * The index position of the column PHONE_NUMBER in the table.
      * */
-    public static final int PHONE_NUMBER_INDEX = 5;
+    public static final int PHONE_NUMBER_INDEX = 6;
 
     /**
      * <p> The city of the client.</p>
@@ -100,11 +100,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String CITY = "CITY";
+    public static final String CITY = "city";
     /**
      * The index position of the column CITY in the table.
      * */
-    public static final int CITY_INDEX = 6;
+    public static final int CITY_INDEX = 7;
 
     /**
      * <p> The state of the client.</p>
@@ -112,11 +112,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String STATE = "STATE";
+    public static final String STATE = "state";
     /**
      * The index position of the column STATE in the table.
      * */
-    public static final int STATE_INDEX = 7;
+    public static final int STATE_INDEX = 8;
 
     /**
      * <p> The country of the client.</p>
@@ -124,11 +124,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String COUNTRY = "COUNTRY";
+    public static final String COUNTRY = "country";
     /**
      * The index position of the column COUNTRY in the table.
      * */
-    public static final int COUNTRY_INDEX = 8;
+    public static final int COUNTRY_INDEX = 9;
 
     /**
      * <p> The zip code of the client.</p>
@@ -136,11 +136,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String ZIP = "ZIP";
+    public static final String ZIP = "zip";
     /**
      * The index position of the column ZIP in the table.
      * */
-    public static final int ZIP_INDEX = 9;
+    public static final int ZIP_INDEX = 10;
 
     /**
      * <p> The created time of the client.</p>
@@ -148,11 +148,11 @@ public final class CLIENT {
      * Data Type of this field is <code>DATETIME</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String CREATED_TIME = "CREATED_TIME";
+    public static final String CREATED_TIME = "created_time";
     /**
      * The index position of the column CREATED_TIME in the table.
      * */
-    public static final int CREATED_TIME_INDEX = 10;
+    public static final int CREATED_TIME_INDEX = 11;
 
     /**
      * <p> The updated time of the client.</p>
@@ -160,11 +160,11 @@ public final class CLIENT {
      * Data Type of this field is <code>DATETIME</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String UPDATED_TIME = "UPDATED_TIME";
+    public static final String UPDATED_TIME = "updated_time";
     /**
      * The index position of the column UPDATED_TIME in the table.
      * */
-    public static final int UPDATED_TIME_INDEX = 11;
+    public static final int UPDATED_TIME_INDEX = 12;
 
     /**
      * <p> The type of the client.</p>
@@ -172,11 +172,11 @@ public final class CLIENT {
      * Data Type of this field is <code>VARCHAR</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String CLIENT_TYPE = "CLIENT_TYPE";
+    public static final String CLIENT_TYPE = "client_type";
     /**
      * The index position of the column CLIENT_TYPE in the table.
      * */
-    public static final int CLIENT_TYPE_INDEX = 12;
+    public static final int CLIENT_TYPE_INDEX = 13;
 
 
 }

@@ -1,6 +1,10 @@
 package com.ecommerce.bean;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 public class Client {
+    Logger logger = Logger.getLogger("ECommerce");
     /**
      * @author praveenkumar raja
      * @version 1.0
@@ -18,7 +22,7 @@ public class Client {
     private String Country;
     private String CreatedAt;
     private String UpdatedAt;
-    private String clientType;  // 0 - customer, 1 - seller
+    private int clientType;  // 0 - customer, 1 - seller
 
     /**
      * Method user to getId
@@ -34,6 +38,7 @@ public class Client {
      * */
     public void setId(int id) {
         if(id<0){
+            logger.log(Level.WARNING, "Id cannot be negative: {0}", id);
             throw new IllegalArgumentException("Id cannot be negative");
         }
         Id = id;
@@ -242,9 +247,7 @@ public class Client {
      * @param updatedAt
      * */
     public void setUpdatedAt(String updatedAt) {
-        if (updatedAt == null || updatedAt.isEmpty()) {
-            throw new IllegalArgumentException("UpdatedAt cannot be null or empty");
-        }
+
         UpdatedAt = updatedAt;
     }
 
@@ -252,7 +255,7 @@ public class Client {
      * Method user to getClientType
      * @return clientType
      * */
-    public String getClientType() {
+    public int getClientType() {
         return clientType;
     }
 
@@ -260,10 +263,27 @@ public class Client {
      * Method user to setClientType
      * @param clientType
      * */
-    public void setClientType(String clientType) {
-        if (clientType == null || clientType.isEmpty()) {
-            throw new IllegalArgumentException("ClientType cannot be null or empty");
-        }
+    public void setClientType(int clientType) {
+
         this.clientType = clientType;
+    }
+
+    @Override
+    public String toString() {
+        return "Client{" +
+                "Id=" + Id +
+                ", Name='" + Name + '\'' +
+                ", Email='" + Email + '\'' +
+                ", Phone='" + Phone + '\'' +
+                ", Password='" + Password + '\'' +
+                ", Address='" + Address + '\'' +
+                ", City='" + City + '\'' +
+                ", State='" + State + '\'' +
+                ", Zip='" + Zip + '\'' +
+                ", Country='" + Country + '\'' +
+                ", CreatedAt='" + CreatedAt + '\'' +
+                ", UpdatedAt='" + UpdatedAt + '\'' +
+                ", clientType='" + clientType + '\'' +
+                '}';
     }
 }

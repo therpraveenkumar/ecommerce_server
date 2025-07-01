@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE data-dictionary>
+<!DOCTYPE data-dictionary SYSTEM "data-dictionary.dtd">
 
-<data-dictionary name="ecommerce">
+<!--
+   EC Component
+-->
+
+<data-dictionary name="ECModule">
     <table name="client">
         <description>
             <![CDATA[
@@ -10,9 +14,10 @@
         </description>
         <columns>
             <column name="client_id">
-                <description>Client id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>client.client_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="name">
                 <description>name of the client </description>
@@ -80,19 +85,21 @@
             </column>
             <column name="created_time">
                 <description>client created time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>client updated time</description>
-                <data-type>DATETIME</data-type>
-                <nullable>false</nullable>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>true</nullable>
                 <unique>false</unique>
             </column>
             <column name="client_type">
                 <description>client type</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <default-value>0</default-value>
                 <nullable>false</nullable>
                 <unique>false</unique>
@@ -108,10 +115,14 @@
             <![CDATA[
             This table contains the branch details.
             ]]>
+        </description>
+        <columns>
             <column name="branch_id">
                 <description>Branch id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>branch.branch_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="name">
                 <description>name of the branch</description>
@@ -129,23 +140,24 @@
             </column>
             <column name="client_id">
                 <description>client id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="created_time">
                 <description>branch created time</description>
-                <data-type>DATETIME</data-type>
-                <nullable>false</nullable>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>branch updated time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
-        </description>
+        </columns>
         <primary-key name="branch_pk">
             <primary-key-column>branch_id</primary-key-column>
         </primary-key>
@@ -171,8 +183,10 @@
         <columns>
             <column name="product_id">
                 <description>Product id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>product.product_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="name">
                 <description>name of the product</description>
@@ -196,19 +210,21 @@
             </column>
             <column name="quantity">
                 <description>product quantity</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="created_time">
                 <description>product created time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>product updated time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -220,7 +236,7 @@
             </column>
             <column name="branch_id">
                 <description>branch id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -251,12 +267,14 @@
         <columns>
             <column name="order_id">
                 <description>Order id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>order.order_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="client_id">
                 <description>client id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -289,13 +307,15 @@
             </column>
             <column name="created_time">
                 <description>order created time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>order updated time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -316,18 +336,6 @@
                 </fk-columns>
                 <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
             </foreign-key>
-
-            <!-- Foreign key for product -->
-            <foreign-key name="order_product_fk" reference-table-name="product" isbidirectional="false">
-                <fk-columns>
-                    <fk-column>
-                        <fk-local-column>product_id</fk-local-column>
-                        <fk-reference-column>product_id</fk-reference-column>
-                    </fk-column>
-                </fk-columns>
-                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
-            </foreign-key>
-
         </foreign-keys>
     </table>
 
@@ -340,24 +348,26 @@
         <columns>
             <column name="orderitem_id">
                 <description>Order item id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>orderitem.orderitem_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="order_id">
                 <description>order id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="product_id">
                 <description>product id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="quantity">
                 <description>product quantity</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -369,13 +379,15 @@
             </column>
             <column name="created_time">
                 <description>order item created time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>order item updated time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -408,7 +420,7 @@
         </foreign-keys>
     </table>
 
-    <table name="comments">
+    <table name="comment">
         <description>
             <![CDATA[
             This table contains the comments details.
@@ -417,18 +429,20 @@
         <columns>
             <column name="comment_id">
                 <description>Comment id which is primary key</description>
-                <data-type>INTEGER</data-type>
-                <nullable>false</nullable>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>comment.comment_id</generator-name>
+                </uniquevalue-generation>
             </column>
             <column name="product_id">
                 <description>order id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="client_id">
                 <description>client id</description>
-                <data-type>INTEGER</data-type>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -441,13 +455,15 @@
             </column>
             <column name="created_time">
                 <description>comment created time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
             <column name="updated_time">
                 <description>comment updated time</description>
-                <data-type>DATETIME</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>

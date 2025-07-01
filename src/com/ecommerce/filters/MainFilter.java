@@ -2,6 +2,8 @@ package com.ecommerce.filters;
 
 import javax.servlet.*;
 import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @WebFilter(urlPatterns = {"/*"})
 public class MainFilter implements Filter {
@@ -15,6 +17,7 @@ public class MainFilter implements Filter {
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
         // Initialization code here
+
     }
 
     /**
@@ -25,6 +28,9 @@ public class MainFilter implements Filter {
      * */
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) {
         // Implement filter logic here
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
+        doFilter(req, resp, null);
     }
 
     @Override
