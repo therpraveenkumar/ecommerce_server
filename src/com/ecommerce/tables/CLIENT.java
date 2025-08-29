@@ -178,5 +178,17 @@ public final class CLIENT {
      * */
     public static final int CLIENT_TYPE_INDEX = 13;
 
+    /**
+     * <p> The profile picture path of the client.</p>
+     * This column is to store profile picture path. <br>
+     * Data Type of this field is <code>VARCHAR</code>. <br>
+     * This field is nullable. <br>
+     */
+    public static final String PROFILE_PIC_PATH = "profile_pic_path";
+    /**
+     * The index position of the column PROFILE_PIC_PATH in the table.
+     * */
+    public static final int PROFILE_PIC_PATH_INDEX = 14;
+
 
 }

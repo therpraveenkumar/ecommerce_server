@@ -2,11 +2,12 @@ package com.service.provisioning;
 
 import com.adventnet.mfw.service.Service;
 import com.adventnet.persistence.DataObject;
+import com.as.ecommerce.logging.LoggerHandler;
 
 import java.util.logging.Logger;
 
 public class StartService implements Service {
-    Logger logger = Logger.getLogger("ECommerce");
+    Logger logger = LoggerHandler.getECommerceLogger();
 
     @Override
     public void create(DataObject dataObject) throws Exception {
@@ -20,6 +21,7 @@ public class StartService implements Service {
     public void start() throws Exception {
 //        invokeScheduler();
         logger.info("Starting provisioning service...");
+        logger.info("server home: "+System.getProperty("server.home"));
 
     }
 

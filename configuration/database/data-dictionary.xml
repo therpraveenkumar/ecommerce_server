@@ -38,7 +38,7 @@
                 <data-type>CHAR</data-type>
                 <max-size>255</max-size>
                 <nullable>false</nullable>
-                <unique>false</unique>
+                <unique>true</unique>
             </column>
             <column name="address">
                 <description>client address</description>
@@ -47,13 +47,12 @@
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
-
             <column name="phone">
                 <description>client phone number</description>
                 <data-type>CHAR</data-type>
                 <max-size>15</max-size>
                 <nullable>false</nullable>
-                <unique>false</unique>
+                <unique>true</unique>
             </column>
             <column name="city">
                 <description>client city</description>
@@ -98,10 +97,17 @@
                 <unique>false</unique>
             </column>
             <column name="client_type">
-                <description>client type</description>
+                <description>client type 0 - disabled, 1 - customer, 2 - seller, 3 - admin</description>
                 <data-type>BIGINT</data-type>
                 <default-value>0</default-value>
                 <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="profile_pic_path">
+                <description>profile pic path</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>true</nullable>
                 <unique>false</unique>
             </column>
         </columns>
@@ -154,7 +160,7 @@
                 <description>branch updated time</description>
                 <data-type>CHAR</data-type>
                 <max-size>255</max-size>
-                <nullable>false</nullable>
+                <nullable>true</nullable>
                 <unique>false</unique>
             </column>
         </columns>
@@ -225,7 +231,7 @@
                 <description>product updated time</description>
                 <data-type>CHAR</data-type>
                 <max-size>255</max-size>
-                <nullable>false</nullable>
+                <nullable>true</nullable>
                 <unique>false</unique>
             </column>
             <column name="category">
@@ -258,6 +264,52 @@
         </foreign-keys>
     </table>
 
+    <table name="product_images">
+        <description>
+            <![CDATA[
+            This table contains the product image details.
+            ]]>
+        </description>
+        <columns>
+            <column name="product_image_id">
+                <description>product image id which is primary key</description>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>product_image.product_image_id</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="file_path">
+                <description>name of the category</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="product_id">
+                <description>product id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+
+        <primary-key name="product_image_id">
+            <primary-key-column>product_image_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <!-- Foreign key for product -->
+            <foreign-key name="product_image_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
     <table name="order">
         <description>
             <![CDATA[
@@ -279,9 +331,8 @@
                 <unique>false</unique>
             </column>
             <column name="order_status">
-                <description>order status</description>
-                <data-type>CHAR</data-type>
-                <max-size>255</max-size>
+                <description>order status 0 - delivered, 1 - not delivered</description>
+                <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
@@ -420,22 +471,144 @@
         </foreign-keys>
     </table>
 
-    <table name="comment">
+    <table name="cart">
         <description>
             <![CDATA[
-            This table contains the comments details.
+            This table contains the order details.
             ]]>
         </description>
         <columns>
-            <column name="comment_id">
-                <description>Comment id which is primary key</description>
+            <column name="cart_id">
+                <description>cart id which is primary key</description>
                 <data-type>BIGINT</data-type>
                 <uniquevalue-generation>
-                    <generator-name>comment.comment_id</generator-name>
+                    <generator-name>cart.cart_id</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="client_id">
+                <description>client id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>cart created time</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+
+        <primary-key name="cart_pk">
+            <primary-key-column>cart_id</primary-key-column>
+        </primary-key>
+
+        <foreign-keys>
+            <!-- Foreign key for client -->
+            <foreign-key name="cart_client_fk" reference-table-name="client" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>client_id</fk-local-column>
+                        <fk-reference-column>client_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+    <table name="cartitem">
+        <description>
+            <![CDATA[
+            This table contains the order item details.
+            ]]>
+        </description>
+        <columns>
+            <column name="cartitem_id">
+                <description>Cart item id which is primary key</description>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>cartitem.cartitem_id</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="cart_id">
+                <description>cart id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="product_id">
+                <description>product id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="quantity">
+                <description>product quantity</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="created_time">
+                <description>order item created time</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="updated_time">
+                <description>order item updated time</description>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="cartitem_pk">
+            <primary-key-column>cartitem_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <!-- Foreign key for order -->
+            <foreign-key name="cartitem_order_fk" reference-table-name="cart" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>cart_id</fk-local-column>
+                        <fk-reference-column>cart_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+            <!-- Foreign key for product -->
+            <foreign-key name="cartitem_product_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+
+    <table name="review">
+        <description>
+            <![CDATA[
+            This table contains the review details.
+            ]]>
+        </description>
+        <columns>
+            <column name="review_id">
+                <description>review id which is primary key</description>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>review.review_id</generator-name>
                 </uniquevalue-generation>
             </column>
             <column name="product_id">
-                <description>order id</description>
+                <description>product id</description>
                 <data-type>BIGINT</data-type>
                 <nullable>false</nullable>
                 <unique>false</unique>
@@ -446,11 +619,17 @@
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>
+            <column name="rating">
+                <description>client id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
             <column name="comment_text">
                 <description>comment text</description>
                 <data-type>CHAR</data-type>
                 <max-size>255</max-size>
-                <nullable>false</nullable>
+                <nullable>true</nullable>
                 <unique>false</unique>
             </column>
             <column name="created_time">
@@ -468,12 +647,12 @@
                 <unique>false</unique>
             </column>
         </columns>
-        <primary-key name="comments_pk">
-            <primary-key-column>comment_id</primary-key-column>
+        <primary-key name="review_pk">
+            <primary-key-column>review_id</primary-key-column>
         </primary-key>
         <foreign-keys>
             <!-- Foreign key for order -->
-            <foreign-key name="client_comments_fk" reference-table-name="client" isbidirectional="false">
+            <foreign-key name="client_review_fk" reference-table-name="client" isbidirectional="false">
                 <fk-columns>
                     <fk-column>
                         <fk-local-column>client_id</fk-local-column>
@@ -484,7 +663,7 @@
             </foreign-key>
 
             <!-- Foreign key for product -->
-            <foreign-key name="comments_product_fk" reference-table-name="product" isbidirectional="false">
+            <foreign-key name="review_product_fk" reference-table-name="product" isbidirectional="false">
                 <fk-columns>
                     <fk-column>
                         <fk-local-column>product_id</fk-local-column>

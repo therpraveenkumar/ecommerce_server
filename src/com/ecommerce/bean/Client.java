@@ -1,10 +1,12 @@
 package com.ecommerce.bean;
 
+import com.as.ecommerce.logging.LoggerHandler;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class Client {
-    Logger logger = Logger.getLogger("ECommerce");
+    Logger logger = LoggerHandler.getECommerceLogger();
     /**
      * @author praveenkumar raja
      * @version 1.0
@@ -22,7 +24,8 @@ public class Client {
     private String Country;
     private String CreatedAt;
     private String UpdatedAt;
-    private int clientType;  // 0 - customer, 1 - seller
+    private int clientType; // 0 - disabled, 1 - customer, 2 - seller, 3 - admin
+    private String ProfileImagePath;
 
     /**
      * Method user to getId
@@ -266,6 +269,23 @@ public class Client {
     public void setClientType(int clientType) {
 
         this.clientType = clientType;
+    }
+
+    /**
+     * Method user to getProfileImagePath
+     * @return ProfileImagePath
+     * */
+    public String getProfileImagePath() {
+        return ProfileImagePath;
+    }
+
+    /**
+     * Method user to setProfileImagePath
+     * @param profileImagePath
+     * */
+    public void setProfileImagePath(String profileImagePath) {
+
+        ProfileImagePath = profileImagePath;
     }
 
     @Override

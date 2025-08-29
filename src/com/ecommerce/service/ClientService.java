@@ -1,9 +1,7 @@
 package com.ecommerce.service;
 
-import com.ecommerce.bean.Client;
+import org.json.JSONArray;
 import org.json.JSONObject;
-
-import java.util.List;
 
 public interface ClientService {
     /**
@@ -16,9 +14,9 @@ public interface ClientService {
      * Method user to add client in database
      * @param client
      */
-    void addClient(JSONObject client);
+    JSONObject addClient(JSONObject client);
 
-    JSONObject getAllClients();
+    JSONArray getAllClients();
 
     /**
      * Method user to update client in database
@@ -32,6 +30,5 @@ public interface ClientService {
      */
     void deleteClient(int clientId);
 
-    boolean isClientExists(int clientId,String password);
-
+    JSONObject loginWorkFlow(JSONObject data);
 }

@@ -4,6 +4,7 @@ import com.adventnet.db.api.RelationalAPI;
 import com.adventnet.mfw.bean.BeanUtil;
 import com.adventnet.persistence.Persistence;
 import com.adventnet.persistence.ReadOnlyPersistence;
+import com.as.ecommerce.logging.LoggerHandler;
 import com.me.as.framework.server.persistence.ASPersistenceConstants;
 import com.me.as.onpremise.server.persistence.ASPersistenceAPIOnPremiseImpl;
 
@@ -13,7 +14,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class PersistenceAPIImpl implements PersistenceAPI {
-    private static final Logger LOGGER = Logger.getLogger("ECommerce");
+    private static final Logger LOGGER = LoggerHandler.getECommerceLogger();
 
     public static PersistenceAPI getInstance() {
         return new PersistenceAPIImpl();
@@ -51,8 +52,7 @@ public class PersistenceAPIImpl implements PersistenceAPI {
     @Override
     public Connection getReadOnlyConnection() throws Exception {
         try{
-            Connection connection = getConnection();
-            return connection;
+            return getConnection();
         }
         catch (Exception e){
             LOGGER.log(Level.SEVERE, "Exception while looking up bean for on-premise ReadOnlyConnection..", e);

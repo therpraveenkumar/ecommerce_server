@@ -6,11 +6,12 @@ import com.adventnet.persistence.DataObject;
 import com.adventnet.persistence.Persistence;
 import com.adventnet.persistence.Row;
 import com.adventnet.taskengine.*;
+import com.as.ecommerce.logging.LoggerHandler;
 
 import java.util.logging.Logger;
 
 public class ScheduleMyTask {
-    private final Logger logger = Logger.getLogger("ECommerce");
+    private final Logger logger = LoggerHandler.getECommerceLogger();
 
     private String taskName ;
     private String taskClass ;

@@ -62,7 +62,7 @@ public final class BRANCH {
      * Data Type of this field is <code>BIGINT</code>. <br>
      * This field is non nullable. <br>
      */
-    public static final String CLIENT_ID = "client_id";
+    public static final String CLIENT_ID = CLIENT.CLIENT_ID;
 
     /**
      * The index position of the column CLIENT_ID in the table.

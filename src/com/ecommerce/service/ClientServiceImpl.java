@@ -6,22 +6,23 @@
 
 package com.ecommerce.service;
 
-import com.adventnet.ds.query.Column;
-import com.adventnet.ds.query.Criteria;
-import com.adventnet.ds.query.QueryConstants;
+import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.bean.Client;
 import com.ecommerce.dao.ClientDaoImple;
+import com.ecommerce.service.asset.AssetHandler;
 import com.ecommerce.tables.CLIENT;
-import com.google.gson.JsonObject;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.List;
+import javax.servlet.http.Part;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class ClientServiceImpl implements ClientService {
-    private static final Logger logger = Logger.getLogger("ECommerce");
+    private static final Logger logger = LoggerHandler.getECommerceLogger();
 
-    /** Singleton instance of ClientServiceImpl
+    /**
+     * Singleton instance of ClientServiceImpl
      */
     private ClientServiceImpl() {
         // Private constructor to prevent instantiation
@@ -29,83 +30,86 @@ public class ClientServiceImpl implements ClientService {
 
     /**
      * Method to get the singleton instance of ClientServiceImpl
+     *
      * @return ClientServiceImpl instance
      */
     public static ClientServiceImpl getInstance() {
         return new ClientServiceImpl();
     }
 
+    public JSONObject addClientWorkflow(JSONObject clientJson, Part file) {
+        logger.info("---- ADD CLIENT WORK FLOW STARTED ----");
+        JSONObject clientData = addClient(clientJson);
+        if (clientData.get("status").equals("success") && file!=null) {
+            Client client = new Client();
+            String uploadedPath = AssetHandler.uploadProfilePicture(file);
+            client.setProfileImagePath(uploadedPath);
+            client.setEmail(clientJson.getString(CLIENT.EMAIL));
+            ClientDaoImple.getInstance().updateProfilePicture(client);
+        }
+        logger.info("---- ADD CLIENT WORK FLOW ENDED ----");
+        return clientData;
+    }
+
+
     @Override
-    public void addClient(JSONObject client) {
+    public JSONObject addClient(JSONObject client) {
         // Implementation for adding a client
         ClientDaoImple dao = ClientDaoImple.getInstance();
         Client clientObj = getClientFromJson(client);
-        dao.addClient(clientObj); // Assuming addClient method in ClientDaoImple handles the insertion logic
+        boolean isAdded = dao.addClient(clientObj); // Assuming addClient method in ClientDaoImple handles the insertion logic
+        if (isAdded)
+            return new JSONObject().put("status", "success").put("message", "user is added");
+        return new JSONObject().put("status", "failure").put("message", "user is not added");
     }
 
     @Override
-    public JSONObject getAllClients() {
+    public JSONArray getAllClients() {
         // Implementation for getting all clients
         ClientDaoImple dao = ClientDaoImple.getInstance();
-        List<Client> clients = dao.getClients(null);
-        if(clients != null && !clients.isEmpty()) {
-            JSONObject clientJson = new JSONObject();
-
-            for(Client client : clients) {
-                logger.info("Processing client with ID: " + client.getId());
-                JSONObject jsonObject = getJsonObject(client);
-                clientJson.put(String.valueOf(client.getId()), jsonObject);
-            }
-            return clientJson;
-        }else{
-            logger.warning("No clients found in the database.");
-            return new JSONObject().put("message", "No clients found");
-        }
+        return dao.getClients();
     }
 
     private static JSONObject getJsonObject(Client client) {
         JSONObject jsonObject = new JSONObject();
-        jsonObject.put("id", client.getId());
-        jsonObject.put("name", client.getName());
-        jsonObject.put("email", client.getEmail());
-        jsonObject.put("phone", client.getPhone());
-        jsonObject.put("address", client.getAddress());
-        jsonObject.put("city", client.getCity());
-        jsonObject.put("state", client.getState());
-        jsonObject.put("zip", client.getZip());
-        jsonObject.put("country", client.getCountry());
-        jsonObject.put("createdAt", client.getCreatedAt());
-        jsonObject.put("updatedAt", client.getUpdatedAt()==null ?  "Not Updated Yet" : client.getUpdatedAt());
-        jsonObject.put("clientType", client.getClientType()==0?"Customer":"Seller"); // Assuming clientType is a String or an int
+        jsonObject.put(CLIENT.CLIENT_ID, client.getId());
+        jsonObject.put(CLIENT.NAME, client.getName());
+        jsonObject.put(CLIENT.EMAIL, client.getEmail());
+        jsonObject.put(CLIENT.PHONE_NUMBER, client.getPhone());
+        jsonObject.put(CLIENT.ADDRESS, client.getAddress());
+        jsonObject.put(CLIENT.CITY, client.getCity());
+        jsonObject.put(CLIENT.STATE, client.getState());
+        jsonObject.put(CLIENT.ZIP, client.getZip());
+        jsonObject.put(CLIENT.COUNTRY, client.getCountry());
+        jsonObject.put(CLIENT.CREATED_TIME, client.getCreatedAt());
+        jsonObject.put(CLIENT.UPDATED_TIME, client.getUpdatedAt() == null ? "Not Updated Yet" : client.getUpdatedAt());
+        jsonObject.put(CLIENT.CLIENT_TYPE, client.getClientType() == 0 ? "Customer" : "Seller"); // Assuming clientType is a String or an int
+        jsonObject.put(CLIENT.PROFILE_PIC_PATH, client.getProfileImagePath() != null ? client.getProfileImagePath() : "No Profile Picture");
         return jsonObject;
     }
 
     private static Client getClientFromJson(JSONObject clientJson) {
-        try{
+        try {
             Client client = new Client();
-            logger.info("Parsing client JSON: " );
-            String id= clientJson.optString("id", null);
-            String password = clientJson.optString("password", null);
-            if(id != null) {
+            logger.info("Parsing client JSON");
+            String id = clientJson.optString(CLIENT.CLIENT_ID, null);
+            String password = clientJson.optString(CLIENT.PASSWORD, null);
+            client.setName(clientJson.getString(CLIENT.NAME));
+            if (id != null)
                 client.setId(Integer.parseInt(id));
-            }
-            logger.info("Client ID: " + clientJson.toString());
-            client.setName(clientJson.getString("name"));
-            if (password != null && !password.isEmpty()) {
-                client.setPassword(password); // Assuming password is already hashed
-            } else {
-                logger.warning("Password is missing or empty in the client JSON.");
-            }
-            client.setEmail(clientJson.getString("email"));
-            client.setPhone(clientJson.getString("phone"));
-            client.setAddress(clientJson.getString("address"));
-            client.setCity(clientJson.getString("city"));
-            client.setState(clientJson.getString("state"));
-            client.setZip(clientJson.getString("zip"));
-            client.setCountry(clientJson.getString("country"));
-            client.setClientType(clientJson.getInt("clientType")); // Assuming clientType is a String or an int
+            if (password != null && !password.isEmpty())
+                client.setPassword(password);
+            client.setEmail(clientJson.getString(CLIENT.EMAIL));
+            client.setPhone(clientJson.getString(CLIENT.PHONE_NUMBER));
+            client.setAddress(clientJson.getString(CLIENT.ADDRESS));
+            client.setCity(clientJson.getString(CLIENT.CITY));
+            client.setState(clientJson.getString(CLIENT.STATE));
+            client.setZip(clientJson.getString(CLIENT.ZIP));
+            client.setCountry(clientJson.getString(CLIENT.COUNTRY));
+            client.setClientType(clientJson.getInt(CLIENT.CLIENT_TYPE)); // Assuming clientType is an int
+            client.setProfileImagePath(clientJson.optString(CLIENT.PROFILE_PIC_PATH, null)); // Optional field
             return client;
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.severe("Error parsing client JSON: " + e.getMessage());
             return null;
         }
@@ -132,33 +136,48 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public void deleteClient(int clientId) {
         // Implementation for deleting a client
-        try{
+        try {
             Client client = new Client();
             client.setId(clientId);
+            JSONObject existingClient = ClientDaoImple.getInstance().getClientById(client).getJSONObject(0);
+            if (existingClient.has(CLIENT.PROFILE_PIC_PATH)) {
+                AssetHandler.deleteProfilePicture(existingClient.getString(CLIENT.PROFILE_PIC_PATH));
+                logger.info("Profile picture deleted for client ID: " + clientId);
+            }
             ClientDaoImple.getInstance().deleteClient(client);
             logger.info("Client with ID: " + clientId + " has been deleted.");
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.severe("Error deleting client with ID: " + clientId + " - " + e.getMessage());
         }
-
     }
 
     @Override
-    public boolean isClientExists(int clientId, String password) {
-        // Implementation to check if a client exists with the given ID and password
-        Criteria criteria = new Criteria(new Column(CLIENT.TABLE_NAME, CLIENT.CLIENT_ID), clientId, QueryConstants.EQUAL);
-        Criteria passwordCriteria = new Criteria(new Column(CLIENT.TABLE_NAME, CLIENT.PASSWORD), password, QueryConstants.EQUAL);
-        return  !ClientDaoImple.getInstance().getClients(criteria.and(passwordCriteria)).isEmpty();
+    public JSONObject loginWorkFlow(JSONObject data) {
+        Client client = new Client();
+        client.setEmail(data.get("email").toString());
+        client.setPassword(data.get("password").toString());
+        JSONArray clientData = ClientDaoImple.getInstance().verifyClient(client);
+        if (clientData.length() < 1) {
+            logger.log(Level.WARNING, "login failure with credential: " + data);
+            return new JSONObject().put("status", "failure").put("message", "not a valid credential. Please try again");
+        }
+        logger.log(Level.INFO, "login is successful");
+        JSONObject clientJson = clientData.getJSONObject(0);
+        clientJson.put("status", "success").put("message", "login is success!");
+        return clientJson;
     }
 
-    public JSONObject getClientById(int clientId) {
+    /**
+     * Method to get a client by ID
+     *
+     * @param clientId ID of the client to retrieve
+     * @return JSONObject containing client details
+     */
+    public JSONArray getClientById(int clientId) {
         // Implementation to get a client by ID
-        List<Client> clients = ClientDaoImple.getInstance().getClients(new Criteria(new Column(CLIENT.TABLE_NAME, CLIENT.CLIENT_ID), clientId, QueryConstants.EQUAL));
-        if (clients != null && !clients.isEmpty()) {
-            return getJsonObject(clients.get(0));
-        } else {
-            logger.warning("No client found with ID: " + clientId);
-            return new JSONObject().put("message", "No client found with the given ID");
-        }
+        Client client = new Client();
+        client.setId(clientId);
+        return ClientDaoImple.getInstance().getClientById(client);
     }
+
 }

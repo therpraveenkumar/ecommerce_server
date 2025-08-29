@@ -1,21 +1,32 @@
+/**
+ * @author praveenkumar raja
+ * @version 1.0
+ * @since 2025-05-22
+ * */
 package com.ecommerce.servlets;
 
+import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.service.ClientServiceImpl;
+import com.ecommerce.tables.CLIENT;
 import com.ecommerce.util.ECUtil;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.Writer;
 import java.util.logging.Logger;
 
-@WebServlet(name = "ClientServlet", urlPatterns = {"/client"})
+@MultipartConfig
 public class ClientServlet extends HttpServlet {
-    private static final Logger logger = Logger.getLogger("ECommerce");
+    private static final Logger logger = LoggerHandler.getECommerceLogger();
 
     /**
      * Method user to handle GET request
@@ -25,9 +36,34 @@ public class ClientServlet extends HttpServlet {
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // Handle GET request
-        response.setContentType("json");
+        response.setContentType("application/json");
         PrintWriter out = response.getWriter();
-        JSONObject jsonResponse = ClientServiceImpl.getInstance().getAllClients();
+
+        String pathInfo = request.getPathInfo();
+
+        if(pathInfo != null && pathInfo.length()>1 ) {
+            try{
+                int clientId = Integer.parseInt(pathInfo.substring(1));
+                if(clientId>0){
+                    JSONArray clientData = ClientServiceImpl.getInstance().getClientById(clientId);
+
+                    out.println(clientData.toString());
+                    response.setStatus(HttpServletResponse.SC_OK);
+                } else {
+                    logger.warning("Invalid client ID: " + clientId);
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    out.println("{\"message\": \"Invalid client ID.\"}");
+                }
+            }catch (NumberFormatException e) {
+                logger.warning("Invalid client ID format in the request path: " + pathInfo + " exception: " + e);
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                out.println("{\"message\": \"Invalid client ID format.\"}");
+            }
+
+            return;
+        }
+
+        JSONArray jsonResponse = ClientServiceImpl.getInstance().getAllClients();
         out.println(jsonResponse.toString());
     }
 
@@ -38,21 +74,26 @@ public class ClientServlet extends HttpServlet {
      * */
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Handle POST request
-        StringBuilder sb = ECUtil.readRequestBody(request);
-        JSONObject clientData = ECUtil.getInstance().convertStringToJSONObject(sb.toString());
+        JSONObject requestData = new JSONObject();
+        requestData.put(CLIENT.NAME,request.getParameter(CLIENT.NAME));
+        requestData.put(CLIENT.PASSWORD,request.getParameter(CLIENT.PASSWORD));
+        requestData.put(CLIENT.EMAIL,request.getParameter(CLIENT.EMAIL));
+        requestData.put(CLIENT.PHONE_NUMBER,request.getParameter(CLIENT.PHONE_NUMBER));
+        requestData.put(CLIENT.ADDRESS,request.getParameter(CLIENT.ADDRESS));
+        requestData.put(CLIENT.CITY,request.getParameter(CLIENT.CITY));
+        requestData.put(CLIENT.STATE,request.getParameter(CLIENT.STATE));
+        requestData.put(CLIENT.COUNTRY,request.getParameter(CLIENT.COUNTRY));
+        requestData.put(CLIENT.ZIP,request.getParameter(CLIENT.ZIP));
+        requestData.put(CLIENT.CLIENT_TYPE,request.getParameter(CLIENT.CLIENT_TYPE));
+        Part profilePicture = request.getPart(CLIENT.PROFILE_PIC_PATH);
 
-        PrintWriter out = response.getWriter();
+        JSONObject responseJson = ClientServiceImpl.getInstance().addClientWorkflow(requestData,profilePicture);
+        Writer out = response.getWriter();
+        out.write(responseJson.toString());
         response.setContentType("application/json");
-        if (clientData != null) {
-            ClientServiceImpl.getInstance().addClient(clientData);
+        if (responseJson.get("status").equals("success")) {
             response.setStatus(HttpServletResponse.SC_CREATED);
-            out.write("{\"message\": \"Account created successfully.\"}");
-            response.setStatus(HttpServletResponse.SC_OK);
-        }
-        else{
-            logger.warning("No client data found in the request body.");
-            out.write("{\"message\": \"No client data found in the request body.\"}");
+        } else {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
     }

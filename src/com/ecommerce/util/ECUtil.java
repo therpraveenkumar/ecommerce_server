@@ -105,47 +105,13 @@ public class ECUtil {
 
     /**
      * Read the JSON array from the file path
-     * @param confFileName {@code String} relative file path for server home
+     * @param value {@code String} relative file path for server home
      * @return {@code JSONArray}
      * @throws Exception Exception
      */
-    public JSONArray readJSONArray(String confFileName) throws Exception {
-        confFileName = confFileName.replace("\\\\",File.separator);
-        confFileName = ASSystemPropertiesHandler.getServerHome()+confFileName;
+    public JSONArray readJSONArray(String value) {
 
-        LOGGER.log(Level.FINE, "Config Name: " + confFileName); //No I18N
-
-        JSONArray props = null;
-        InputStream ism = null;
-
-        try {
-            if (new File(confFileName).exists()) {
-                ism = ASFileAccessUtil.readFileFromServer(confFileName);
-                BufferedReader bR = new BufferedReader(  new InputStreamReader(ism));
-                String line = "";
-
-                StringBuilder responseStrBuilder = new StringBuilder();
-                while((line =  bR.readLine()) != null){
-
-                    responseStrBuilder.append(line);
-                }
-                ism.close();
-
-                props= new JSONArray(responseStrBuilder.toString());
-            }
-        } catch (Exception ex) {
-            LOGGER.log(Level.SEVERE, "Caught exception while reading properties from file: " + confFileName, ex); //No I18N
-            throw ex;
-        } finally {
-            try {
-                if (ism != null) {
-                    ism.close();
-                }
-            } catch (Exception ex) {
-                LOGGER.log(Level.WARNING, "Caught exception while reading properties from file: " + confFileName, ex); //No I18N
-            }
-        }
-        return props;
+        return new JSONArray(value);
     }
 
     /**
@@ -264,6 +230,7 @@ public class ECUtil {
         }
         return jsonData;
     }
+
 
     /**
      * Convert a Table in the DataObject to JSONArray

@@ -1,32 +1,32 @@
 package com.ecommerce.tables;
 
-public final class COMMENTS {
+public final class REVIEW {
     /**
      * @author praveenkumar raja
      * @version 1.0
      * @since 2025-05-22
      * */
 
-    private COMMENTS() {
+    private REVIEW() {
         // Private constructor to prevent instantiation
     }
 
     /**
      * Constant denoting the table name of this definition.
      * */
-    public static final String TABLE_NAME = "comments";
+    public static final String TABLE_NAME = "review";
 
     /**
-     * <p> A unique Id for each comment.</p>
+     * <p> A unique Id for each review.</p>
      * This column is an Primary Key for this Table definition. <br>
      * Data Type of this field is <code>BIGINT</code>. <br>
      * This field is non nullable. <br>
      * */
-    public static final String COMMENT_ID = "comment_id";
+    public static final String COMMENT_ID = "review_id";
     /**
      * The index position of the column COMMENT_ID in the table.
      * */
-    public static final int COMMENT_ID_INDEX = 0;
+    public static final int REVIEW_ID_INDEX = 1;
 
     /**
      * <p> The product Id of the comment.</p>
@@ -38,7 +38,7 @@ public final class COMMENTS {
     /**
      * The index position of the column PRODUCT_ID in the table.
      * */
-    public static final int PRODUCT_ID_INDEX = 1;
+    public static final int PRODUCT_ID_INDEX = 2;
 
     /**
      * <p> The client Id of the comment.</p>
@@ -51,7 +51,11 @@ public final class COMMENTS {
     /**
      * The index position of the column CLIENT_ID in the table.
      * */
-    public static final int CLIENT_ID_INDEX = 2;
+    public static final int CLIENT_ID_INDEX = 3;
+
+    public static final String RATING = "rating";
+
+    public static final int RATING_INDEX = 4;
 
     /**
      * <p> The comment of the comment.</p>
@@ -64,7 +68,7 @@ public final class COMMENTS {
     /**
      * The index position of the column COMMENT in the table.
      * */
-    public static final int COMMENT_INDEX = 3;
+    public static final int COMMENT_INDEX = 5;
 
     /**
      * <p> The created at of the comment.</p>
@@ -77,7 +81,7 @@ public final class COMMENTS {
     /**
      * The index position of the column CREATED_AT in the table.
      * */
-    public static final int CREATED_AT_INDEX = 4;
+    public static final int CREATED_AT_INDEX = 6;
 
     /**
      * <p> The updated at of the comment.</p>
@@ -90,6 +94,6 @@ public final class COMMENTS {
     /**
      * The index position of the column UPDATED_AT in the table.
      * */
-    public static final int UPDATED_AT_INDEX = 5;
+    public static final int UPDATED_AT_INDEX = 7;
 
 }
