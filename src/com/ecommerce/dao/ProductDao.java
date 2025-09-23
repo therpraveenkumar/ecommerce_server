@@ -1,5 +1,6 @@
 package com.ecommerce.dao;
 
+import com.adventnet.db.api.RelationalAPI;
 import com.adventnet.ds.query.*;
 import com.adventnet.persistence.DataAccessException;
 import com.adventnet.persistence.DataObject;
@@ -9,9 +10,8 @@ import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.bean.Client;
 import com.ecommerce.bean.Product;
 import com.ecommerce.server.persistence.PersistenceAPIImpl;
-import com.ecommerce.tables.BRANCH;
-import com.ecommerce.tables.CLIENT;
-import com.ecommerce.tables.PRODUCT;
+import com.ecommerce.tables.*;
+import org.apache.poi.ss.formula.functions.Rows;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -40,7 +40,7 @@ public class ProductDao {
      * Method to add a product to the database.
      * @param products The product object to be added
      */
-    public boolean addProduct(List<Product> products){
+    public DataObject addProduct(List<Product> products){
         try {
             DataObject dataObject = PersistenceAPIImpl.getInstance().getPersistence().constructDataObject();
             for(Product product : products) {
@@ -55,16 +55,14 @@ public class ProductDao {
                 row.set(PRODUCT.STORE_BRANCH_ID, product.getStoreBranchId());
                 dataObject.addRow(row);
             }
-
-
             persistence = PersistenceAPIImpl.getInstance().getPersistence();
-            persistence.add(dataObject);
+
             logger.info("Product(s) added successfully");
+            return persistence.add(dataObject);
         } catch (DataAccessException e) {
             logger.severe("Error while adding product: " + e.getMessage());
-            return false;
         }
-        return true;
+        return null;
     }
 
     public DataObject getProduct(Criteria criteria) throws DataAccessException {
@@ -73,8 +71,21 @@ public class ProductDao {
         Column selCol = Column.getColumn(PRODUCT.TABLE_NAME,"*"); //No I18N
         selectQuery.addSelectColumn(selCol);
 
+        Column selImgCol = Column.getColumn(PRODUCT_IMAGE.TABLE_NAME,"*"); //No I18N
+        selectQuery.addSelectColumn(selImgCol);
+
+        Join productImageJoin = new Join(PRODUCT.TABLE_NAME, PRODUCT_IMAGE.TABLE_NAME, new String[]{PRODUCT.PRODUCT_ID}, new String[]{PRODUCT_IMAGE.PRODUCT_ID}, Join.LEFT_JOIN);
+        selectQuery.addJoin(productImageJoin);
+
         if (criteria != null) {
             selectQuery.setCriteria(criteria);
+        }
+
+        try {
+            String query = RelationalAPI.getInstance().getSelectSQL(selectQuery);
+            logger.info("Constructed SQL Query: " + query);
+        } catch (QueryConstructionException e) {
+            throw new RuntimeException(e);
         }
         persistence =  PersistenceAPIImpl.getInstance().getPersistence();
         return persistence.get(selectQuery);
@@ -181,14 +192,33 @@ public class ProductDao {
                 for (Iterator it = dataObject.getRows(PRODUCT.TABLE_NAME); it.hasNext(); ) {
                     Row row = (Row) it.next();
                     JSONObject productJson = new JSONObject();
-                    productJson.put("id", row.get(PRODUCT.PRODUCT_ID_INDEX));
-                    productJson.put("name", row.get(PRODUCT.NAME_INDEX));
-                    productJson.put("description", row.get(PRODUCT.DESCRIPTION_INDEX));
-                    productJson.put("price", row.get(PRODUCT.PRICE_INDEX));
-                    productJson.put("category", row.get(PRODUCT.CATEGORY_INDEX));
-                    productJson.put("stock", row.get(PRODUCT.QUANTITY_INDEX));
-                    productJson.put("createdTime", row.get(PRODUCT.CREATED_TIME_INDEX));
-                    productJson.put("updatedTime", row.get(PRODUCT.UPDATED_TIME_INDEX));
+                    long productId = (Long) row.get(PRODUCT.PRODUCT_ID);
+                    productJson.put(PRODUCT.PRODUCT_ID, row.get(PRODUCT.PRODUCT_ID_INDEX));
+                    productJson.put(PRODUCT.NAME, row.get(PRODUCT.NAME_INDEX));
+                    productJson.put(PRODUCT.DESCRIPTION, row.get(PRODUCT.DESCRIPTION_INDEX));
+                    productJson.put(PRODUCT.PRICE, row.get(PRODUCT.PRICE_INDEX));
+                    productJson.put(PRODUCT.CATEGORY, row.get(PRODUCT.CATEGORY_INDEX));
+                    productJson.put(PRODUCT.QUANTITY, row.get(PRODUCT.QUANTITY_INDEX));
+                    productJson.put(PRODUCT.CREATED_TIME, row.get(PRODUCT.CREATED_TIME_INDEX));
+                    productJson.put(PRODUCT.UPDATED_TIME, row.get(PRODUCT.UPDATED_TIME_INDEX));
+
+                    Iterator productImageIterator = dataObject.getRows(PRODUCT_IMAGE.TABLE_NAME, new Criteria(
+                            Column.getColumn(PRODUCT_IMAGE.TABLE_NAME, PRODUCT_IMAGE.PRODUCT_ID),
+                            productId,
+                            QueryConstants.EQUAL
+                    ));
+                    JSONArray imagesArray = new JSONArray();
+                    while (productImageIterator.hasNext()) {
+                        logger.info("Processing product image row");
+                        Row imageRow = (Row) productImageIterator.next();
+                        JSONObject imageJson = new JSONObject();
+                        imageJson.put(PRODUCT_IMAGE.PRODUCT_IMAGE_ID, imageRow.get(PRODUCT_IMAGE.PRODUCT_IMAGE_ID));
+                        imageJson.put(PRODUCT_IMAGE.IMAGE_PATH, imageRow.get(PRODUCT_IMAGE.IMAGE_PATH));
+                        logger.info("Converted image to JSON: " + imageJson);
+                        imagesArray.put(imageJson);
+                    }
+                    productJson.put("images", imagesArray);
+                    logger.info("Converted product to JSON: " + imagesArray);
                     jsonObject.put(productJson);
                 }
             }

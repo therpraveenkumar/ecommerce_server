@@ -91,10 +91,10 @@ public class ClientServlet extends HttpServlet {
         Writer out = response.getWriter();
         out.write(responseJson.toString());
         response.setContentType("application/json");
-        if (responseJson.get("status").equals("success")) {
-            response.setStatus(HttpServletResponse.SC_CREATED);
-        } else {
+        if (responseJson.has("status") && responseJson.get("status").equals("failure")) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        } else {
+            response.setStatus(HttpServletResponse.SC_CREATED);
         }
     }
 

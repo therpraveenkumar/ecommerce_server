@@ -103,44 +103,28 @@ public class ProductServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        Map<String, List<Part>> productImagesMap = new HashMap<>();
-        Map<String, String> productInfo = new HashMap<>();
+
+        JSONObject productJson = new JSONObject();
+        List<Part> imageParts = new ArrayList<>();
 
         for (Part part : request.getParts()) {
             String name = part.getName();
-             logger.log(Level.INFO, "Processing part: " + name);
             if (part.getContentType() == null) {
-                // Normal form field
-                String value = request.getParameter(name);
-                logger.log(Level.INFO, "Form field: " + name + " = " + value);
-                productInfo.put(name, value);
+                productJson.put(name, request.getParameter(name));
             } else {
-                productImagesMap.putIfAbsent(name, new ArrayList<>());
-                productImagesMap.get(name).add(part);
-                logger.log(Level.INFO, "File part: " + name + " with size: " + part.getSize());
+                imageParts.add(part);
             }
         }
-        for(Map.Entry<String, List<Part>> entry : productImagesMap.entrySet()) {
-            logger.log(Level.INFO, "Found images for: " + entry.getKey() + " with count: " + entry.getValue().size());
-        }
-        for (Map.Entry<String, String> entry : productInfo.entrySet()) {
-            logger.log(Level.INFO, "Found product info: " + entry.getKey() + " = " + entry.getValue());
-        }
-
-        while (true) {
-
-            String productId = productInfo.get("productId");
-            String productName = productInfo.get("productName");
-
-            logger.log(Level.INFO,"Updating product ID: " + productId + ", Name: " + productName);
-
-            List<Part> imageParts = productImagesMap.getOrDefault("img1", Collections.emptyList());
-            AssetHandler.uploadProductImages(imageParts);
-
-           break;
+        logger.info("Received product data: " + productJson.toString());
+        JSONObject productResponse = ProductService.getInstance().addProductWorkflow(productJson, imageParts);
+        response.setContentType("application/json");
+        if (productResponse.getString("status").equals("success")) {
+            response.setStatus(HttpServletResponse.SC_OK);
+        } else {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
 
-        response.getWriter().write("Multiple products updated with images successfully.");
+        response.getWriter().write(productResponse.toString());
     }
 
     private String getFileExtension(Part part) {

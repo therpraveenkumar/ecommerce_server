@@ -1,5 +1,7 @@
 package com.ecommerce.bean;
 
+import java.util.List;
+
 public class Product {
     /**
      * @author praveenkumar raja
@@ -15,6 +17,7 @@ public class Product {
     private String updatedAt;
     private int storeBranchId;
     private String category;
+    private List<ProductImage> productImages;
 
     /**
      * Method user to getProductId
@@ -195,5 +198,13 @@ public class Product {
         }
 
         this.category = category;
+    }
+
+    public List<ProductImage> getProductImages() {
+        return productImages;
+    }
+
+    public void setProductImages(List<ProductImage> productImages) {
+        this.productImages = productImages;
     }
 }

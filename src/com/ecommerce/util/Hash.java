@@ -1,45 +1,50 @@
 package com.ecommerce.util;
 
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-public class Hash {
+final public class Hash {
+    private static final String SALT = "k4dfj99@#sdfjkl23j4k5l6";
+
     private Hash() {
         // Prevent instantiation
     }
+    /**
+     * Method to hash a password using SHA-256 with a salt.
+     * @param password The password to be hashed
+     * @return The hashed password in Base64 format
+     * @throws Exception If the hashing algorithm is not found
+     */
+    public static String hashPassword(String password) throws Exception {
+        if(password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be null or empty");
+        }
+        try {
+            password = SALT + password;
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes());
 
-    public static Hash getInstance() {
-        return new Hash();
+            // Convert to Base64 (you can also use hex if you prefer)
+            return Base64.getEncoder().encodeToString(hash);
+
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private static byte[] getSalt() {
-        SecureRandom sr = new SecureRandom();
-        byte[] salt = new byte[16];
-        sr.nextBytes(salt);
-        return salt;
-    }
-
-    public static String hashPassword(String password, byte[] salt) throws Exception {
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
-        md.update(salt); // Add salt
-
-        byte[] hashedPassword = md.digest(password.getBytes());
-
-        // Encode salt and hash as Base64
-        String encodedSalt = Base64.getEncoder().encodeToString(salt);
-        String encodedHash = Base64.getEncoder().encodeToString(hashedPassword);
-
-        // Combine both with colon separator
-        return encodedSalt + ":" + encodedHash;
-    }
-
+    /**
+     * Method to verify a password against a stored hash.
+     * @param inputPassword The password to verify
+     * @param stored The stored hashed password
+     * @return True if the password matches, false otherwise
+     * @throws Exception If the hashing algorithm is not found
+     */
     public static boolean verifyPassword(String inputPassword, String stored) throws Exception {
-        String[] parts = stored.split(":");
-        byte[] salt = Base64.getDecoder().decode(parts[0]);
-        String storedHash = parts[1];
+        String salt = "randomUniqueValue";
 
-        String hashOfInput = hashPassword(inputPassword, salt).split(":")[1];
-        return hashOfInput.equals(storedHash);
+        String hashOfInput = hashPassword(inputPassword);
+        return hashOfInput.equals(stored);
     }
 }

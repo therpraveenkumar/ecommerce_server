@@ -11,22 +11,19 @@ import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.bean.Client;
 import com.ecommerce.server.persistence.PersistenceAPIImpl;
 import com.ecommerce.tables.CLIENT;
-import com.me.as.framework.server.factory.ASApiFactoryProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class ClientDaoImple {
 
 
-    private final Logger logger = LoggerHandler.getECommerceLogger();
+    private static final Logger logger = LoggerHandler.getECommerceLogger();
     private Persistence persistence;
     // This class will implement methods to interact with the database for client-related operations.
     private ClientDaoImple() {
@@ -43,7 +40,7 @@ public class ClientDaoImple {
      * <p>Method to add a client to the database.</p>
      * @param client The client object to be added.
      */
-    public boolean addClient(Client client) {
+    public DataObject addClient(Client client) {
         logger.log(Level.INFO, "Adding client to the database: {0}", client);
         try {
             DataObject dataObject = DataAccess.constructDataObject();
@@ -65,21 +62,20 @@ public class ClientDaoImple {
             dataObject.addRow(row);
 
             // Insert the row into the database.
-            PersistenceAPIImpl.getInstance().getPersistence().add(dataObject);
+            DataObject userDO = PersistenceAPIImpl.getInstance().getPersistence().add(dataObject);
             logger.log(Level.INFO, "Client added successfully");
-            return true;
+            return userDO;
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error while adding client to the database", e);
         }
-        return false;
+        return null;
     }
 
     private void updateProfilePicture(Criteria criteria, Client client) {
         UpdateQuery updateQuery = new UpdateQueryImpl(CLIENT.TABLE_NAME);
         updateQuery.setCriteria(criteria);
         updateQuery.setUpdateColumn(CLIENT.PROFILE_PIC_PATH, client.getProfileImagePath());
-        try {
-            PersistenceAPIImpl.getInstance().getPersistence().update(updateQuery);
+        try { PersistenceAPIImpl.getInstance().getPersistence().update(updateQuery);
             logger.log(Level.INFO, "Profile picture updated successfully for client email: {0}", client.getEmail());
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error while updating profile picture for client email: " + client.getEmail(), e);
@@ -207,7 +203,7 @@ public class ClientDaoImple {
         }
     }
 
-    private JSONArray convertDataObjectToJson(DataObject dataObject) {
+    public static JSONArray convertDataObjectToJson(DataObject dataObject) {
         JSONArray jsonObject = new JSONArray();
         try{
 

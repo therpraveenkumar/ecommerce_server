@@ -1,16 +1,16 @@
 /**
  * @author praveenkumar raja
- * @version 1.0
- * @since 2025-05-22
  */
 
 package com.ecommerce.service;
 
+import com.adventnet.persistence.DataObject;
 import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.bean.Client;
 import com.ecommerce.dao.ClientDaoImple;
 import com.ecommerce.service.asset.AssetHandler;
 import com.ecommerce.tables.CLIENT;
+import com.ecommerce.util.Hash;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -18,7 +18,9 @@ import javax.servlet.http.Part;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class ClientServiceImpl implements ClientService {
+import static com.ecommerce.dao.ClientDaoImple.convertDataObjectToJson;
+
+public class ClientServiceImpl {
     private static final Logger logger = LoggerHandler.getECommerceLogger();
 
     /**
@@ -39,37 +41,77 @@ public class ClientServiceImpl implements ClientService {
 
     public JSONObject addClientWorkflow(JSONObject clientJson, Part file) {
         logger.info("---- ADD CLIENT WORK FLOW STARTED ----");
-        JSONObject clientData = addClient(clientJson);
-        if (clientData.get("status").equals("success") && file!=null) {
+        DataObject clientData = addClient(clientJson);
+        JSONObject clientAddedJson = convertDataObjectToJson(clientData).getJSONObject(0);
+        if (clientData!=null && !clientData.isEmpty() ) {
             Client client = new Client();
+            if(file!=null){
+                String uploadedPath = AssetHandler.uploadProfilePicture(file);
+                client.setProfileImagePath(uploadedPath);
+                client.setEmail(clientJson.getString(CLIENT.EMAIL));
+                ClientDaoImple.getInstance().updateProfilePicture(client);
+            }
+            client.setId(clientAddedJson.getInt(CLIENT.CLIENT_ID));
+            JSONObject ss =  ClientDaoImple.getInstance().getClientById(client).getJSONObject(0);
+            logger.info("Client added successfully with ID: " + ss.toString());
+            return ss;
+        }
+        logger.info("---- ADD CLIENT WORK FLOW ENDED ----");
+        return new JSONObject().put("status", "failure").put("message", "Error while adding client");
+    }
+
+    public JSONObject updateClientWorkflow(JSONObject clientJson, Part file) {
+        logger.info("---- UPDATE CLIENT WORK FLOW STARTED ----");
+        updateClient(clientJson);
+        Client client = new Client();
+        if(file!=null){
             String uploadedPath = AssetHandler.uploadProfilePicture(file);
             client.setProfileImagePath(uploadedPath);
             client.setEmail(clientJson.getString(CLIENT.EMAIL));
             ClientDaoImple.getInstance().updateProfilePicture(client);
         }
-        logger.info("---- ADD CLIENT WORK FLOW ENDED ----");
-        return clientData;
+        client.setId(clientJson.getInt(CLIENT.CLIENT_ID));
+        JSONObject ss =  ClientDaoImple.getInstance().getClientById(client).getJSONObject(0);
+        logger.info("Client updated successfully with ID: " + ss.toString());
+        logger.info("---- UPDATE CLIENT WORK FLOW ENDED ----");
+        return ss;
     }
 
-
-    @Override
-    public JSONObject addClient(JSONObject client) {
-        // Implementation for adding a client
+    /**
+     * Method to add a new client
+     *
+     * @param client JSONObject containing client details
+     * @return JSONArray containing the result of the operation
+     */
+    public DataObject addClient(JSONObject client) {
         ClientDaoImple dao = ClientDaoImple.getInstance();
         Client clientObj = getClientFromJson(client);
-        boolean isAdded = dao.addClient(clientObj); // Assuming addClient method in ClientDaoImple handles the insertion logic
-        if (isAdded)
-            return new JSONObject().put("status", "success").put("message", "user is added");
-        return new JSONObject().put("status", "failure").put("message", "user is not added");
+        try {
+            String hashedPassword = Hash.hashPassword(clientObj.getPassword());
+            clientObj.setPassword(hashedPassword);
+            return dao.addClient(clientObj); // Assuming addClient method in ClientDaoImpl handles the insertion logic
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    @Override
+    /**
+     * Method to get all clients
+     *
+     * @return JSONArray containing all clients
+     */
     public JSONArray getAllClients() {
-        // Implementation for getting all clients
         ClientDaoImple dao = ClientDaoImple.getInstance();
         return dao.getClients();
     }
 
+    /**
+     * Helper method to convert Client object to JSONObject
+     *
+     * @param client Client object containing client details
+     * @return JSONObject representation of the Client object
+     */
     private static JSONObject getJsonObject(Client client) {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put(CLIENT.CLIENT_ID, client.getId());
@@ -88,6 +130,12 @@ public class ClientServiceImpl implements ClientService {
         return jsonObject;
     }
 
+    /**
+     * Helper method to convert JSONObject to Client object
+     *
+     * @param clientJson JSONObject containing client details
+     * @return Client object
+     */
     private static Client getClientFromJson(JSONObject clientJson) {
         try {
             Client client = new Client();
@@ -113,17 +161,19 @@ public class ClientServiceImpl implements ClientService {
             logger.severe("Error parsing client JSON: " + e.getMessage());
             return null;
         }
-
     }
 
-    @Override
+    /**
+     * Method to update a client
+     *
+     * @param client JSONObject containing client details to be updated
+     */
     public void updateClient(JSONObject client) {
-        // Implementation for updating a client
         ClientDaoImple dao = ClientDaoImple.getInstance();
         Client clientObj = getClientFromJson(client);
         if (clientObj != null) {
             try {
-                dao.updateClient(clientObj); // Assuming updateClient method in ClientDaoImple handles the update logic
+                dao.updateClient(clientObj); // Assuming updateClient method in ClientDaoImpl handles the update logic
                 logger.info("Client with ID: " + clientObj.getId() + " has been updated.");
             } catch (Exception e) {
                 logger.severe("Error updating client with ID: " + clientObj.getId() + " - " + e.getMessage());
@@ -133,9 +183,7 @@ public class ClientServiceImpl implements ClientService {
         }
     }
 
-    @Override
     public void deleteClient(int clientId) {
-        // Implementation for deleting a client
         try {
             Client client = new Client();
             client.setId(clientId);
@@ -151,20 +199,33 @@ public class ClientServiceImpl implements ClientService {
         }
     }
 
-    @Override
+    /**
+     * Method to handle client login workflow
+     *
+     * @param data JSONObject containing login credentials (email and password)
+     * @return JSONObject containing login status and client details if successful
+     */
     public JSONObject loginWorkFlow(JSONObject data) {
         Client client = new Client();
-        client.setEmail(data.get("email").toString());
-        client.setPassword(data.get("password").toString());
-        JSONArray clientData = ClientDaoImple.getInstance().verifyClient(client);
-        if (clientData.length() < 1) {
-            logger.log(Level.WARNING, "login failure with credential: " + data);
-            return new JSONObject().put("status", "failure").put("message", "not a valid credential. Please try again");
+        try{
+
+            client.setEmail(data.get("email").toString());
+            String hashedPassword = Hash.hashPassword(data.get("password").toString());
+            client.setPassword(hashedPassword);
+            logger.log(Level.INFO, "Attempting login for email: {0}", client.getPassword());
+            logger.log(Level.INFO, "Hashed password: {0}", hashedPassword);
+            JSONArray clientData = ClientDaoImple.getInstance().verifyClient(client);
+            if (clientData.length() > 0) {
+                logger.log(Level.INFO, "login is successful");
+                JSONObject clientJson = clientData.getJSONObject(0);
+                clientJson.put("status", "success").put("message", "login is success!");
+                return clientJson;
+            }
+
+        }catch (Exception e){
+            logger.log(Level.SEVERE, "Exception during login: " + e.getMessage());
         }
-        logger.log(Level.INFO, "login is successful");
-        JSONObject clientJson = clientData.getJSONObject(0);
-        clientJson.put("status", "success").put("message", "login is success!");
-        return clientJson;
+        return new JSONObject().put("status", "failure").put("message", "An error occurred during login");
     }
 
     /**
@@ -174,7 +235,6 @@ public class ClientServiceImpl implements ClientService {
      * @return JSONObject containing client details
      */
     public JSONArray getClientById(int clientId) {
-        // Implementation to get a client by ID
         Client client = new Client();
         client.setId(clientId);
         return ClientDaoImple.getInstance().getClientById(client);

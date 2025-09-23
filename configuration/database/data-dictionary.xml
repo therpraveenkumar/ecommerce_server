@@ -310,6 +310,19 @@
         </foreign-keys>
     </table>
 
+    <table name="favourite">
+        <description>
+            <![CDATA[
+            This table contains the favourite product details.
+            ]]>
+        </description>
+        <columns>
+            <column name="favourite_id">
+                <data-type>BIGINT</data-type>
+            </column>
+        </columns>
+    </table>
+
     <table name="order">
         <description>
             <![CDATA[

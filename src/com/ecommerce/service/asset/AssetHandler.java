@@ -12,10 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Logger;
 
 public class AssetHandler {
@@ -57,14 +54,14 @@ public class AssetHandler {
                 String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmssSSS").format(new Date());
                 String fileName =timeStamp + part.getSubmittedFileName();
 
-                String relativePath = PropertyLoader.getProperty(SettingsConstant.PRODUCT_IMAGE_FOLDER).replace('.', File.separatorChar) + File.separator + fileName;
+                String relativePath = Objects.requireNonNull(PropertyLoader.getProperty(SettingsConstant.PRODUCT_IMAGE_FOLDER)).replace('.', File.separatorChar) + File.separator + fileName;
                 String filePath =  SystemPropertyHandler.getServerHome() + File.separator + "webapps" + File.separator + "ECServer" + File.separator + relativePath; // Example path
 
                 InputStream inputStream = part.getInputStream();
 
                 String uploadedPath = uploadImage(inputStream, filePath);
                 if(uploadedPath != null) {
-                    uploadedFilePaths.add(uploadedPath);
+                    uploadedFilePaths.add(relativePath);
                 } else {
                     LOGGER.warning("Failed to upload image: " + fileName);
                 }
