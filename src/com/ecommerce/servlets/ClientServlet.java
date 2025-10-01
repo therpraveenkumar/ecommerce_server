@@ -43,7 +43,7 @@ public class ClientServlet extends HttpServlet {
 
         if(pathInfo != null && pathInfo.length()>1 ) {
             try{
-                int clientId = Integer.parseInt(pathInfo.substring(1));
+                Long clientId = Long.parseLong(pathInfo.substring(1));
                 if(clientId>0){
                     JSONArray clientData = ClientServiceImpl.getInstance().getClientById(clientId);
 
@@ -138,10 +138,10 @@ public class ClientServlet extends HttpServlet {
     public void doDelete(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // Handle DELETE request
         String pathInfo = request.getPathInfo(); // e.g., "/89"
-        int clientId = -1;
+        Long clientId = -1L;
         try{
             if (pathInfo != null && pathInfo.length() > 1) {
-                clientId = Integer.parseInt(pathInfo.substring(1));
+                clientId = Long.parseLong(pathInfo.substring(1));
             }
         } catch (NumberFormatException e) {
             logger.warning("Invalid client ID format in the request path: " + pathInfo+ " exception: " + e);

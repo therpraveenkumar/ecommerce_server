@@ -51,7 +51,7 @@ public class ClientServiceImpl {
                 client.setEmail(clientJson.getString(CLIENT.EMAIL));
                 ClientDaoImple.getInstance().updateProfilePicture(client);
             }
-            client.setId(clientAddedJson.getInt(CLIENT.CLIENT_ID));
+            client.setId(clientAddedJson.getLong(CLIENT.CLIENT_ID));
             JSONObject ss =  ClientDaoImple.getInstance().getClientById(client).getJSONObject(0);
             logger.info("Client added successfully with ID: " + ss.toString());
             return ss;
@@ -70,7 +70,7 @@ public class ClientServiceImpl {
             client.setEmail(clientJson.getString(CLIENT.EMAIL));
             ClientDaoImple.getInstance().updateProfilePicture(client);
         }
-        client.setId(clientJson.getInt(CLIENT.CLIENT_ID));
+        client.setId(clientJson.getLong(CLIENT.CLIENT_ID));
         JSONObject ss =  ClientDaoImple.getInstance().getClientById(client).getJSONObject(0);
         logger.info("Client updated successfully with ID: " + ss.toString());
         logger.info("---- UPDATE CLIENT WORK FLOW ENDED ----");
@@ -144,7 +144,7 @@ public class ClientServiceImpl {
             String password = clientJson.optString(CLIENT.PASSWORD, null);
             client.setName(clientJson.getString(CLIENT.NAME));
             if (id != null)
-                client.setId(Integer.parseInt(id));
+                client.setId(Long.parseLong(id));
             if (password != null && !password.isEmpty())
                 client.setPassword(password);
             client.setEmail(clientJson.getString(CLIENT.EMAIL));
@@ -183,7 +183,7 @@ public class ClientServiceImpl {
         }
     }
 
-    public void deleteClient(int clientId) {
+    public void deleteClient(Long clientId) {
         try {
             Client client = new Client();
             client.setId(clientId);
@@ -234,7 +234,7 @@ public class ClientServiceImpl {
      * @param clientId ID of the client to retrieve
      * @return JSONObject containing client details
      */
-    public JSONArray getClientById(int clientId) {
+    public JSONArray getClientById(Long clientId) {
         Client client = new Client();
         client.setId(clientId);
         return ClientDaoImple.getInstance().getClientById(client);

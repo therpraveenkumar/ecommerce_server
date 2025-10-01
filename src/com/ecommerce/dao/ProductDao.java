@@ -11,7 +11,6 @@ import com.ecommerce.bean.Client;
 import com.ecommerce.bean.Product;
 import com.ecommerce.server.persistence.PersistenceAPIImpl;
 import com.ecommerce.tables.*;
-import org.apache.poi.ss.formula.functions.Rows;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -71,11 +70,18 @@ public class ProductDao {
         Column selCol = Column.getColumn(PRODUCT.TABLE_NAME,"*"); //No I18N
         selectQuery.addSelectColumn(selCol);
 
-        Column selImgCol = Column.getColumn(PRODUCT_IMAGE.TABLE_NAME,"*"); //No I18N
-        selectQuery.addSelectColumn(selImgCol);
+        selCol = Column.getColumn(PRODUCT_IMAGE.TABLE_NAME,"*"); //No I18N
+        selectQuery.addSelectColumn(selCol);
+
+        selCol= Column.getColumn(FAVOURITE.TABLE_NAME,"*"); //No I18N
+        selectQuery.addSelectColumn(selCol);
+
 
         Join productImageJoin = new Join(PRODUCT.TABLE_NAME, PRODUCT_IMAGE.TABLE_NAME, new String[]{PRODUCT.PRODUCT_ID}, new String[]{PRODUCT_IMAGE.PRODUCT_ID}, Join.LEFT_JOIN);
         selectQuery.addJoin(productImageJoin);
+
+        Join favouriteJoin = new Join(PRODUCT.TABLE_NAME, FAVOURITE.TABLE_NAME, new String[]{PRODUCT.PRODUCT_ID}, new String[]{FAVOURITE.PRODUCT_ID}, Join.LEFT_JOIN);
+        selectQuery.addJoin(favouriteJoin);
 
         if (criteria != null) {
             selectQuery.setCriteria(criteria);
@@ -120,6 +126,17 @@ public class ProductDao {
             return convertDataObjectToJson(dataObject);
         } catch (DataAccessException e) {
             logger.severe("Error while fetching products by branch ID: " + e.getMessage());
+        }
+        return null; // Return an empty JSON array in case of error
+    }
+
+    public JSONArray getFavouriteProductByClientId(Client client) {
+        try {
+            Criteria favCriteria = new Criteria(Column.getColumn(FAVOURITE.TABLE_NAME, FAVOURITE.CLIENT_ID), client.getId(), QueryConstants.EQUAL);
+            DataObject dataObject = getProduct(favCriteria);
+            return convertDataObjectToJson(dataObject);
+        } catch (DataAccessException e) {
+            logger.severe("Error while fetching favourite products by client ID: " + e.getMessage());
         }
         return null; // Return an empty JSON array in case of error
     }
@@ -217,6 +234,18 @@ public class ProductDao {
                         logger.info("Converted image to JSON: " + imageJson);
                         imagesArray.put(imageJson);
                     }
+
+                    Iterator favouriteProductIterator = dataObject.getRows(FAVOURITE.TABLE_NAME, new Criteria(
+                            Column.getColumn(FAVOURITE.TABLE_NAME, FAVOURITE.FAVOURITE_ID),
+                            productId,
+                            QueryConstants.EQUAL
+                    ));
+
+                    while(favouriteProductIterator.hasNext()) {
+                        Row favRow = (Row) favouriteProductIterator.next();
+                        productJson.put(FAVOURITE.FAVOURITE_ID, favRow.get(FAVOURITE.FAVOURITE_ID));
+                    }
+
                     productJson.put("images", imagesArray);
                     logger.info("Converted product to JSON: " + imagesArray);
                     jsonObject.put(productJson);

@@ -319,8 +319,49 @@
         <columns>
             <column name="favourite_id">
                 <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>favourite.favourite_id</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="client_id">
+                <description>client id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="product_id">
+                <description>product id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
             </column>
         </columns>
+        <primary-key name="favourite_pk">
+            <primary-key-column>favourite_id</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <!-- Foreign key for client -->
+            <foreign-key name="favourite_client_fk" reference-table-name="client" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>client_id</fk-local-column>
+                        <fk-reference-column>client_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+
+            <!-- Foreign key for product -->
+            <foreign-key name="favourite_product_fk" reference-table-name="product" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>product_id</fk-local-column>
+                        <fk-reference-column>product_id</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
     </table>
 
     <table name="order">

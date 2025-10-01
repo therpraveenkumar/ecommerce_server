@@ -106,7 +106,7 @@ public class ProductService {
         }
     }
 
-    public JSONObject deleteProductsByClientId(int clientId) {
+    public JSONObject deleteProductsByClientId(Long clientId) {
         try {
             Client client = new Client();
             client.setId(clientId);

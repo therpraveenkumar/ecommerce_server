@@ -12,7 +12,7 @@ public class Client {
      * @version 1.0
      * @since 2025-05-22
      * */
-    private int Id;
+    private Long Id;
     private String Name;
     private String Email;
     private String Phone;
@@ -31,7 +31,7 @@ public class Client {
      * Method user to getId
      * @return Id
      * */
-    public int getId() {
+    public Long getId() {
         return Id;
     }
 
@@ -39,7 +39,7 @@ public class Client {
      * Method user to setId
      * @param id
      * */
-    public void setId(int id) {
+    public void setId(Long id) {
         if(id<0){
             logger.log(Level.WARNING, "Id cannot be negative: {0}", id);
             throw new IllegalArgumentException("Id cannot be negative");
