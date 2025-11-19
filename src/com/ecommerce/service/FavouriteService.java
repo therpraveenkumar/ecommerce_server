@@ -17,10 +17,11 @@ public class FavouriteService {
         favourite.setClientId(favData.optLong(FAVOURITE.CLIENT_ID));
         favourite.setProductId(favData.optLong(FAVOURITE.PRODUCT_ID));
         // Call DAO to add to favourites
-        boolean isAdded = FavouriteDaoImpl.getInstance().addToFavourites(favourite);
+        long favouriteId = FavouriteDaoImpl.getInstance().addToFavourites(favourite);
         JSONObject response = new JSONObject();
-        if(isAdded) {
+        if(favouriteId>0) {
             response.put("status", "success");
+            response.put(FAVOURITE.FAVOURITE_ID,favouriteId);
             response.put("message", "Added to favourites successfully.");
         } else {
             response.put("status", "failure");

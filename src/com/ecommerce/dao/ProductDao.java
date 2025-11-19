@@ -226,28 +226,25 @@ public class ProductDao {
                     ));
                     JSONArray imagesArray = new JSONArray();
                     while (productImageIterator.hasNext()) {
-                        logger.info("Processing product image row");
                         Row imageRow = (Row) productImageIterator.next();
                         JSONObject imageJson = new JSONObject();
                         imageJson.put(PRODUCT_IMAGE.PRODUCT_IMAGE_ID, imageRow.get(PRODUCT_IMAGE.PRODUCT_IMAGE_ID));
                         imageJson.put(PRODUCT_IMAGE.IMAGE_PATH, imageRow.get(PRODUCT_IMAGE.IMAGE_PATH));
-                        logger.info("Converted image to JSON: " + imageJson);
                         imagesArray.put(imageJson);
                     }
 
                     Iterator favouriteProductIterator = dataObject.getRows(FAVOURITE.TABLE_NAME, new Criteria(
-                            Column.getColumn(FAVOURITE.TABLE_NAME, FAVOURITE.FAVOURITE_ID),
+                            Column.getColumn(FAVOURITE.TABLE_NAME, FAVOURITE.PRODUCT_ID),
                             productId,
                             QueryConstants.EQUAL
                     ));
-
-                    while(favouriteProductIterator.hasNext()) {
+                    logger.info("has "+favouriteProductIterator.hasNext());
+                    if(favouriteProductIterator.hasNext()) {
                         Row favRow = (Row) favouriteProductIterator.next();
                         productJson.put(FAVOURITE.FAVOURITE_ID, favRow.get(FAVOURITE.FAVOURITE_ID));
                     }
 
                     productJson.put("images", imagesArray);
-                    logger.info("Converted product to JSON: " + imagesArray);
                     jsonObject.put(productJson);
                 }
             }

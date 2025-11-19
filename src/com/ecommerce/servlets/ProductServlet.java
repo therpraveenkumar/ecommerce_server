@@ -71,60 +71,41 @@ public class ProductServlet extends HttpServlet {
             out.write("{\"message\": \"No products found.\"}");
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
         }
-
-        // Logic to fetch products and write to response
-        // Example: out.write(productService.getAllProducts().toString());
     }
 
     /**
      * Method to handle POST request for adding a product
      *
      * @param request {@linkplain HttpServletRequest}, response {@linkplain HttpServletResponse}
-     * @throws IOException
      */
-//    @Override
-//    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-//        // Handle POST request for adding a product
-//        StringBuilder sb = ECUtil.readRequestBody(request);
-//        JSONArray productData = ECUtil.getInstance().readJSONArray(sb.toString());
-//
-//        PrintWriter out = response.getWriter();
-//        response.setContentType("application/json");
-//        boolean isAdded = ProductService.getInstance().addProduct(productData);
-//        if (isAdded) {
-//            out.write("{\"message\": \"Product added successfully.\"}");
-//            response.setStatus(HttpServletResponse.SC_OK);
-//        } else {
-//            logger.warning("Failed to add product. Invalid data or database error.");
-//            out.write("{\"message\": \"Failed to add product. Invalid data or database error.\"}");
-//            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-//        }
-//    }
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        if(request.getPathInfo().endsWith("bulk-upload")){
+            bulkProductUpload(request,response);
+        }else{
+            JSONObject productJson = new JSONObject();
+            List<Part> imageParts = new ArrayList<>();
 
-        JSONObject productJson = new JSONObject();
-        List<Part> imageParts = new ArrayList<>();
-
-        for (Part part : request.getParts()) {
-            String name = part.getName();
-            if (part.getContentType() == null) {
-                productJson.put(name, request.getParameter(name));
-            } else {
-                imageParts.add(part);
+            for (Part part : request.getParts()) {
+                String name = part.getName();
+                if (part.getContentType() == null) {
+                    productJson.put(name, request.getParameter(name));
+                } else {
+                    imageParts.add(part);
+                }
             }
-        }
-        logger.info("Received product data: " + productJson.toString());
-        JSONObject productResponse = ProductService.getInstance().addProductWorkflow(productJson, imageParts);
-        response.setContentType("application/json");
-        if (productResponse.getString("status").equals("success")) {
-            response.setStatus(HttpServletResponse.SC_OK);
-        } else {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-        }
+            logger.info("Received product data: " + productJson.toString());
+            JSONObject productResponse = ProductService.getInstance().addProductWorkflow(productJson, imageParts);
+            response.setContentType("application/json");
+            if (productResponse.getString("status").equals("success")) {
+                response.setStatus(HttpServletResponse.SC_OK);
+            } else {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            }
 
-        response.getWriter().write(productResponse.toString());
+            response.getWriter().write(productResponse.toString());
+        }
     }
 
     private String getFileExtension(Part part) {
@@ -201,6 +182,10 @@ public class ProductServlet extends HttpServlet {
         logger.warning("No product ID found in the request.");
         out.write("{\"status\": \"failure\",\"message\": \"No product ID found in the request.\"}");
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+
+    }
+
+    private void bulkProductUpload(HttpServletRequest request,HttpServletResponse response){
 
     }
 }

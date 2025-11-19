@@ -5,7 +5,7 @@ import com.adventnet.persistence.DataObject;
 import com.ecommerce.bean.Favourite;
 
 public interface FavouriteDao {
-    DataObject getFavouritesByClientId(Criteria criteria);
-    boolean addToFavourites(Favourite favourite);
+    DataObject getFavourites(Criteria criteria);
+    long addToFavourites(Favourite favourite);
     boolean removeFromFavourites(Favourite favourite);
 }

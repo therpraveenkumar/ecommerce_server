@@ -26,7 +26,7 @@ public class FavouriteDaoImpl implements FavouriteDao {
     }
 
     @Override
-    public DataObject getFavouritesByClientId(Criteria criteria) {
+    public DataObject getFavourites(Criteria criteria) {
         try {
             SelectQuery selectQuery = new SelectQueryImpl(Table.getTable(FAVOURITE.TABLE_NAME));
             selectQuery.addSelectColumn(new Column(FAVOURITE.TABLE_NAME, "*"));
@@ -41,25 +41,24 @@ public class FavouriteDaoImpl implements FavouriteDao {
     }
 
     @Override
-    public boolean addToFavourites(Favourite favourite) {
+    public long addToFavourites(Favourite favourite) {
         try{
             Criteria criteria = new Criteria(new Column(FAVOURITE.TABLE_NAME, FAVOURITE.CLIENT_ID), favourite.getClientId(), QueryConstants.EQUAL)
                     .and(new Criteria(new Column(FAVOURITE.TABLE_NAME, FAVOURITE.PRODUCT_ID), favourite.getProductId(), QueryConstants.EQUAL));
-            DataObject dataObject = getFavouritesByClientId(criteria);
-            if(dataObject != null && !dataObject.isEmpty()) {
-                return false; // Favourite already exists
+            DataObject dataObject = getFavourites(criteria);
+            if(dataObject == null || dataObject.isEmpty()) {
+                dataObject = DataAccess.constructDataObject();
+                Row row= new Row(FAVOURITE.TABLE_NAME);
+                row.set(FAVOURITE.CLIENT_ID, favourite.getClientId());
+                row.set(FAVOURITE.PRODUCT_ID, favourite.getProductId());
+                dataObject.addRow(row);
+                dataObject = persistence.add(dataObject);
             }
-            dataObject = DataAccess.constructDataObject();
-            Row row= new Row(FAVOURITE.TABLE_NAME);
-            row.set(FAVOURITE.CLIENT_ID, favourite.getClientId());
-            row.set(FAVOURITE.PRODUCT_ID, favourite.getProductId());
-            dataObject.addRow(row);
-            persistence.add(dataObject);
+            return (long) dataObject.getFirstRow(FAVOURITE.TABLE_NAME).get(FAVOURITE.FAVOURITE_ID);
         }catch (Exception e){
             logger.severe("Error in adding to favourites: " + e.getMessage());
-            return false;
         }
-        return true;
+        return -1;
     }
 
     @Override

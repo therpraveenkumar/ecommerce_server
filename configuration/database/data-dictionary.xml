@@ -236,7 +236,8 @@
             </column>
             <column name="category">
                 <description>product category</description>
-                <data-type>BIGINT</data-type>
+                <data-type>CHAR</data-type>
+                <max-size>255</max-size>
                 <nullable>false</nullable>
                 <unique>false</unique>
             </column>

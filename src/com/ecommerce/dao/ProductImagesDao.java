@@ -1,16 +1,16 @@
 package com.ecommerce.dao;
 
+import com.adventnet.ds.query.Criteria;
+import com.adventnet.ds.query.DeleteQuery;
+import com.adventnet.ds.query.DeleteQueryImpl;
 import com.adventnet.persistence.DataAccess;
 import com.adventnet.persistence.DataObject;
 import com.adventnet.persistence.Row;
 import com.as.ecommerce.logging.LoggerHandler;
 import com.ecommerce.bean.ProductImage;
 import com.ecommerce.server.persistence.PersistenceAPIImpl;
-import com.ecommerce.tables.CLIENT;
 import com.ecommerce.tables.PRODUCT_IMAGE;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -46,5 +46,22 @@ public class ProductImagesDao {
             LOGGER.log(Level.SEVERE, "Error while adding product images to the database", e);
         }
         return isAdded;
+    }
+
+    public boolean removeProductImages(Criteria criteria){
+        if(criteria==null){
+            LOGGER.log(Level.WARNING,"null criteria in remove product images");
+            return false;
+        }
+        try{
+            DeleteQuery deleteQuery = new DeleteQueryImpl(PRODUCT_IMAGE.TABLE_NAME);
+            deleteQuery.setCriteria(criteria);
+            PersistenceAPIImpl.getInstance().getPersistence().delete(deleteQuery);
+            return true;
+
+        }catch (Exception e){
+            LOGGER.log(Level.SEVERE,"exception when remove product image: {0}",e);
+        }
+        return false;
     }
 }
